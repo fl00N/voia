@@ -72,7 +72,15 @@ export function Call() {
     onEvent: (event) => {
       if (event.type === "session-created") setHasConnected(true);
     },
-    onError: (error) => console.error("Call error:", error),
+    onError: (error) => {
+      if (error.message.endsWith(": 429")) {
+        setError(
+          "Too many calls in a short time. Please try again in a few minutes.",
+        );
+      } else {
+        console.error("Call error:", error);
+      }
+    },
   });
 
   useEffect(() => {

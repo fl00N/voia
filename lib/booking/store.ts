@@ -1,33 +1,79 @@
-import { Appointment } from "./types";
+import { NeonDbError } from "@neondatabase/serverless";
 
-const services = [
-  { name: "trim", durationMinutes: 30, id: "1", price: 100 },
-  { name: "beard", durationMinutes: 60, id: "2", price: 150 },
-];
-const barbers = [
-  { name: "Cian", id: "1" },
-  { name: "Alex", id: "2" },
-];
+import { sql } from "@/lib/db";
+import { BookingError } from "./errors";
+import type { Appointment, Barber, Service } from "./types";
 
-const appointments: Appointment[] = [];
+type ServiceRow = Omit<Service, "price"> & { pricePence: number };
 
-export const listServices = () => {
-  return services.map((service) => service);
+const toService = ({ pricePence, ...service }: ServiceRow): Service => ({
+  ...service,
+  price: pricePence / 100,
+});
+
+export const listServices = async () => {
+  const rows = await sql`
+    select id, name, duration_minutes as "durationMinutes", price_pence as "pricePence"
+    from services
+    order by id
+  `;
+  return (rows as ServiceRow[]).map(toService);
 };
 
-export const listBarbers = () => {
-  return barbers.map((barber) => barber);
+export const getService = async (id: string) => {
+  const [row] = await sql`
+    select id, name, duration_minutes as "durationMinutes", price_pence as "pricePence"
+    from services
+    where id = ${id}
+  `;
+  return row ? toService(row as ServiceRow) : undefined;
 };
 
-export const listAppointments = (barberId: string, date: string) => {
-  return appointments.filter(
-    (appointment) =>
-      appointment.barberId === barberId && appointment.date === date,
-  );
+export const listBarbers = async () => {
+  const rows = await sql`select id, name from barbers order by id`;
+  return rows as Barber[];
 };
 
-export const addAppointment = (data: Omit<Appointment, "id">) => {
-  const appointment = { id: crypto.randomUUID(), ...data };
-  appointments.push(appointment);
-  return appointment;
+export const getBarber = async (id: string) => {
+  const [row] = await sql`select id, name from barbers where id = ${id}`;
+  return row as Barber | undefined;
+};
+
+export const listAppointments = async (barberId: string, date: string) => {
+  const rows = await sql`
+    select
+      id,
+      barber_id as "barberId",
+      service_id as "serviceId",
+      date::text as date,
+      start_minute as start,
+      end_minute as "end",
+      customer_name as "customerName",
+      customer_phone as "customerPhone"
+    from appointments
+    where barber_id = ${barberId} and date = ${date}
+    order by start_minute
+  `;
+  return rows as Appointment[];
+};
+
+export const addAppointment = async (data: Omit<Appointment, "id">) => {
+  try {
+    const [row] = await sql`
+      insert into appointments
+        (barber_id, service_id, date, start_minute, end_minute, customer_name, customer_phone)
+      values
+        (${data.barberId}, ${data.serviceId}, ${data.date}, ${data.start}, ${data.end}, ${data.customerName}, ${data.customerPhone})
+      returning id
+    `;
+    return { id: row.id as string, ...data };
+  } catch (error) {
+    if (
+      error instanceof NeonDbError &&
+      error.constraint === "appointments_no_overlap"
+    ) {
+      throw new BookingError("That time isn't available");
+    }
+    throw error;
+  }
 };

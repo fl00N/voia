@@ -1,8 +1,8 @@
 import {
   addAppointment,
+  getBarber,
+  getService,
   listAppointments,
-  listBarbers,
-  listServices,
 } from "./store";
 import { BookingError } from "./errors";
 import { shopNow } from "./clock";
@@ -32,18 +32,18 @@ export const calculateSlots = (
   return slots;
 };
 
-export const getAvailableSlots = (input: {
+export const getAvailableSlots = async (input: {
   barberId: string;
   date: string;
   durationMinutes: number;
-}): number[] => {
+}): Promise<number[]> => {
   const now = shopNow();
 
   if (input.date < now.date) {
     throw new BookingError("That date has already passed");
   }
 
-  const booked = listAppointments(input.barberId, input.date).map(
+  const booked = (await listAppointments(input.barberId, input.date)).map(
     (appointment) => ({
       start: appointment.start,
       end: appointment.end,
@@ -58,7 +58,7 @@ export const getAvailableSlots = (input: {
   return slots;
 };
 
-export const createBooking = (input: {
+export const createBooking = async (input: {
   barberId: string;
   serviceId: string;
   date: string;
@@ -66,11 +66,8 @@ export const createBooking = (input: {
   customerName: string;
   customerPhone: string;
 }) => {
-  const service = listServices().find(
-    (service) => service.id === input.serviceId,
-  );
-
-  const barber = listBarbers().find((barber) => barber.id === input.barberId);
+  const service = await getService(input.serviceId);
+  const barber = await getBarber(input.barberId);
 
   if (!barber?.id) {
     throw new BookingError("That barber doesn't exist");
@@ -84,11 +81,13 @@ export const createBooking = (input: {
     throw new BookingError("Invalid Date");
   }
 
-  const start = getAvailableSlots({
-    barberId: input.barberId,
-    date: input.date,
-    durationMinutes: service.durationMinutes,
-  }).find((start) => start === input.start);
+  const start = (
+    await getAvailableSlots({
+      barberId: input.barberId,
+      date: input.date,
+      durationMinutes: service.durationMinutes,
+    })
+  ).find((start) => start === input.start);
 
   if (!start) {
     throw new BookingError("That time isn't available");

@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RiErrorWarningLine, RiLoader4Line } from "@remixicon/react";
-import type { InferUITools, UIDataTypes, UIMessage } from "ai";
+import {
+  APICallError,
+  type InferUITools,
+  type UIDataTypes,
+  type UIMessage,
+} from "ai";
 
 import { AssistantHeader } from "@/components/assistant-header";
 import { BookingCard } from "@/components/chat/booking-card";
@@ -25,6 +30,21 @@ type ChatPart = ChatMessage["parts"][number];
 
 const enter =
   "animate-in duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none";
+
+function errorMessage(error: Error) {
+  const fallback = "Something went wrong.";
+
+  if (!APICallError.isInstance(error) || error.statusCode !== 429) {
+    return fallback;
+  }
+
+  try {
+    const body = JSON.parse(error.responseBody ?? "") as { error?: string };
+    return body.error ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function ToolStatus({ children }: { children: React.ReactNode }) {
   return (
@@ -183,7 +203,7 @@ export function Chat() {
                 )}
               >
                 <RiErrorWarningLine className="size-4 shrink-0" />
-                Something went wrong.
+                {errorMessage(error)}
                 <Button
                   variant="ghost"
                   size="xs"

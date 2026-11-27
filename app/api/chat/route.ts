@@ -11,9 +11,13 @@ import { google } from "@/lib/ai/google";
 import { buildInstructions } from "@/lib/ai/instructions";
 import { tools } from "@/lib/ai/tools";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const limited = await rateLimit(request, "chat");
+    if (limited) return limited;
+
     const { messages }: { messages: UIMessage[] } = await request.json();
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -37,7 +41,7 @@ export async function POST(request: Request) {
 
     const result = streamText({
       model: google("gemini-3.5-flash-lite"),
-      instructions: buildInstructions("chat"),
+      instructions: await buildInstructions("chat"),
 
       messages: await convertToModelMessages(messages),
       stopWhen: isStepCount(5),

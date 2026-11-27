@@ -5,24 +5,34 @@ import { buildInstructions } from "@/lib/ai/instructions";
 import { tools } from "@/lib/ai/tools";
 import { VOICE_MODEL, voiceSessionConfig } from "@/lib/ai/voice";
 import { listBarbers, listServices } from "@/lib/booking/store";
+import { rateLimit } from "@/lib/rate-limit";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    const limited = await rateLimit(request, "call");
+    if (limited) return limited;
+
     const toolDefinitions = await experimental_getRealtimeToolDefinitions({
       tools,
     });
 
+    const [services, barbers, instructions] = await Promise.all([
+      listServices(),
+      listBarbers(),
+      buildInstructions("voice"),
+    ]);
+
     const vocabulary = [
       "Voia",
-      ...listServices().map((service) => service.name),
-      ...listBarbers().map((barber) => barber.name),
+      ...services.map((service) => service.name),
+      ...barbers.map((barber) => barber.name),
     ];
 
     const token = await google.experimental_realtime.getToken({
       model: VOICE_MODEL,
       sessionConfig: {
         ...voiceSessionConfig,
-        instructions: buildInstructions("voice"),
+        instructions,
         tools: toolDefinitions,
         providerOptions: {
           ...voiceSessionConfig.providerOptions,
