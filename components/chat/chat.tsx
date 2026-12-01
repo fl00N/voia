@@ -10,11 +10,15 @@ import {
 } from "ai";
 
 import { AssistantHeader } from "@/components/assistant-header";
-import { BookingCard } from "@/components/chat/booking-card";
+import {
+  BookingCard,
+  type BookingStatus,
+} from "@/components/chat/booking-card";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ChatEmptyState } from "@/components/chat/chat-empty-state";
 import {
   AssistantMessage,
+  assistantSurface,
   MessageBubble,
   TypingIndicator,
 } from "@/components/chat/message-bubble";
@@ -30,6 +34,21 @@ type ChatPart = ChatMessage["parts"][number];
 
 const enter =
   "animate-in duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none";
+
+const bookingActions = {
+  "tool-createBooking": {
+    running: "Booking your appointment…",
+    status: "confirmed",
+  },
+  "tool-rescheduleBooking": {
+    running: "Moving your booking…",
+    status: "moved",
+  },
+  "tool-cancelBooking": {
+    running: "Cancelling your booking…",
+    status: "cancelled",
+  },
+} satisfies Record<string, { running: string; status: BookingStatus }>;
 
 function errorMessage(error: Error) {
   const fallback = "Something went wrong.";
@@ -51,11 +70,12 @@ function ToolStatus({ children }: { children: React.ReactNode }) {
     <p
       role="status"
       className={cn(
-        "flex items-center gap-2 rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 text-sm text-muted-foreground",
+        "flex items-center gap-2 rounded-2xl rounded-bl-md px-4 py-2.5 text-sm text-muted-foreground",
+        assistantSurface,
         enter,
       )}
     >
-      <RiLoader4Line className="size-4 animate-spin motion-reduce:animate-none" />
+      <RiLoader4Line className="size-4 animate-spin text-primary motion-reduce:animate-none" />
       {children}
     </p>
   );
@@ -125,24 +145,48 @@ export function Chat() {
         );
       }
 
-      case "tool-createBooking": {
+      case "tool-createBooking":
+      case "tool-rescheduleBooking":
+      case "tool-cancelBooking": {
         if (
           part.state === "input-streaming" ||
           part.state === "input-available"
         ) {
-          return <ToolStatus key={key}>Booking your appointment…</ToolStatus>;
+          return (
+            <ToolStatus key={key}>
+              {bookingActions[part.type].running}
+            </ToolStatus>
+          );
         }
 
         if (part.state !== "output-available") return null;
+
+        const booking = toBooking(part.output);
+        const status = bookingActions[part.type].status;
 
         return (
           <BookingCard
             key={key}
             className={enter}
-            booking={toBooking(part.output)}
+            booking={booking}
+            status={status}
+            onReschedule={
+              status === "cancelled"
+                ? undefined
+                : () =>
+                    send(
+                      `I'd like to move my ${booking.service} with ${booking.barber} on ${booking.date} at ${booking.time}`,
+                    )
+            }
           />
         );
       }
+
+      case "tool-findMyBookings":
+        return part.state === "input-streaming" ||
+          part.state === "input-available" ? (
+          <ToolStatus key={key}>Looking up your bookings…</ToolStatus>
+        ) : null;
 
       default:
         return null;

@@ -6,6 +6,7 @@ import {
 } from "./store";
 import { BookingError } from "./errors";
 import { shopNow } from "./clock";
+import { hoursFor } from "./hours";
 
 export const calculateSlots = (
   date: string,
@@ -13,10 +14,9 @@ export const calculateSlots = (
   booked: { start: number; end: number }[],
 ): number[] => {
   const slots: number[] = [];
-  const openingTime = 600;
-  const closingTime = new Date(date).getUTCDay() % 6 !== 0 ? 1080 : 960;
+  const { open, close } = hoursFor(date);
 
-  for (let i = openingTime; i <= closingTime - durationMinutes; i += 30) {
+  for (let i = open; i <= close - durationMinutes; i += 30) {
     let isBooked = false;
     for (const booking of booked) {
       if (i < booking.end && i + durationMinutes > booking.start) {
@@ -36,6 +36,7 @@ export const getAvailableSlots = async (input: {
   barberId: string;
   date: string;
   durationMinutes: number;
+  ignoreAppointmentId?: string;
 }): Promise<number[]> => {
   const now = shopNow();
 
@@ -43,12 +44,12 @@ export const getAvailableSlots = async (input: {
     throw new BookingError("That date has already passed");
   }
 
-  const booked = (await listAppointments(input.barberId, input.date)).map(
-    (appointment) => ({
+  const booked = (await listAppointments(input.barberId, input.date))
+    .filter((appointment) => appointment.id !== input.ignoreAppointmentId)
+    .map((appointment) => ({
       start: appointment.start,
       end: appointment.end,
-    }),
-  );
+    }));
   const slots = calculateSlots(input.date, input.durationMinutes, booked);
 
   if (input.date === now.date) {

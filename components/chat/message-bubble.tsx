@@ -1,6 +1,7 @@
-import { RiSparkling2Fill } from "@remixicon/react";
-
+import { Monogram } from "@/components/monogram";
 import { cn } from "@/lib/utils";
+
+export const assistantSurface = "bg-secondary ring-1 ring-border ring-inset";
 
 export function MessageBubble({
   from,
@@ -14,9 +15,9 @@ export function MessageBubble({
   return (
     <div
       className={cn(
-        "flex max-w-[85%] flex-col rounded-2xl px-3.5 py-2 text-[15px] text-pretty",
+        "flex max-w-[85%] flex-col rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed text-pretty",
         from === "assistant"
-          ? "self-start rounded-bl-md bg-muted"
+          ? cn("self-start rounded-bl-md", assistantSurface)
           : "self-end rounded-br-md bg-primary text-primary-foreground",
         className,
       )}
@@ -27,16 +28,7 @@ export function MessageBubble({
 }
 
 export function AssistantAvatar({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground",
-        className,
-      )}
-    >
-      <RiSparkling2Fill className="size-4" />
-    </span>
-  );
+  return <Monogram className={cn("size-8 text-base", className)} />;
 }
 
 export function AssistantMessage({ children }: { children: React.ReactNode }) {
@@ -56,12 +48,15 @@ export function TypingIndicator() {
       <div
         role="status"
         aria-label="Voia is typing"
-        className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-muted px-4 py-3.5"
+        className={cn(
+          "flex items-center gap-1 rounded-2xl rounded-bl-md px-4 py-3.5",
+          assistantSurface,
+        )}
       >
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-1.5 animate-typing rounded-full bg-muted-foreground motion-reduce:animate-none"
+            className="size-1.5 animate-typing rounded-full bg-primary motion-reduce:animate-none"
             style={{ animationDelay: `${i * 150}ms` }}
           />
         ))}

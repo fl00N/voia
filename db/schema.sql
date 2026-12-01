@@ -32,9 +32,19 @@ create table if not exists appointments (
   )
 );
 
+alter table appointments add column if not exists phone_key text;
+
+create index if not exists appointments_phone_key_idx
+  on appointments (phone_key, date);
+
 create table if not exists rate_limits (
   key text not null,
   window_start timestamptz not null,
   count integer not null,
   primary key (key, window_start)
+);
+
+create table if not exists schema_migrations (
+  name text primary key,
+  ran_at timestamptz not null default now()
 );

@@ -7,7 +7,8 @@ import { RiMicLine, RiMicOffLine, RiPhoneFill } from "@remixicon/react";
 
 import { AssistantHeader } from "@/components/assistant-header";
 import { CallControls } from "@/components/call/call-controls";
-import { CallSummary } from "@/components/call/call-summary";
+import { CallSummary, type CallOutcome } from "@/components/call/call-summary";
+import type { BookingStatus } from "@/components/chat/booking-card";
 import { CallTranscript } from "@/components/call/call-transcript";
 import { VoiceOrb } from "@/components/call/voice-orb";
 import { Button } from "@/components/ui/button";
@@ -18,13 +19,22 @@ import {
   type CallStatus,
   type TranscriptLine,
 } from "@/lib/call";
-import { toBooking, type Booking } from "@/lib/chat";
+import { toBooking } from "@/lib/chat";
 
 const model = google.experimental_realtime(VOICE_MODEL);
 
 const toolRoutes: Record<string, string> = {
   getAvailableSlots: "/api/booking/slots",
   createBooking: "/api/booking/book",
+  findMyBookings: "/api/booking/find",
+  cancelBooking: "/api/booking/cancel",
+  rescheduleBooking: "/api/booking/reschedule",
+};
+
+const outcomeStatus: Record<string, BookingStatus> = {
+  createBooking: "confirmed",
+  rescheduleBooking: "moved",
+  cancelBooking: "cancelled",
 };
 
 const headerStatus: Record<CallStatus, string> = {
@@ -39,7 +49,7 @@ export function Call() {
   const [hasConnected, setHasConnected] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [muted, setMuted] = useState(false);
-  const [booking, setBooking] = useState<Booking>();
+  const [outcome, setOutcome] = useState<CallOutcome>();
   const [error, setError] = useState<string>();
   const [transcriptFrom, setTranscriptFrom] = useState(0);
   const greetedRef = useRef(false);
@@ -60,8 +70,10 @@ export function Call() {
         });
         const result = await response.json();
 
-        if (response.ok && toolCall.toolName === "createBooking") {
-          setBooking(toBooking(result));
+        const status = outcomeStatus[toolCall.toolName];
+
+        if (response.ok && status) {
+          setOutcome({ status, booking: toBooking(result) });
         }
 
         return result;
@@ -141,7 +153,7 @@ export function Call() {
     setHasConnected(false);
     setSeconds(0);
     setMuted(false);
-    setBooking(undefined);
+    setOutcome(undefined);
     setError(undefined);
     setPhase("live");
     void realtime.connect();
@@ -177,7 +189,7 @@ export function Call() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-8 text-center sm:px-6">
           {status === "ended" ? (
             <CallSummary
-              booking={booking}
+              outcome={outcome}
               error={
                 error ??
                 (dropped ? "The call dropped. Please try again." : undefined)
@@ -192,8 +204,8 @@ export function Call() {
 
                 {status === "idle" && (
                   <>
-                    <h2 className="mt-4 font-heading text-3xl font-semibold tracking-tight">
-                      Talk to Voia
+                    <h2 className="mt-6 font-heading text-5xl tracking-tight">
+                      Talk to <em className="text-primary">Voia</em>
                     </h2>
                     <p className="mt-2 max-w-xs text-pretty text-muted-foreground">
                       Book an appointment just by saying it. Most calls take
@@ -204,7 +216,7 @@ export function Call() {
 
                 {status === "connecting" && (
                   <>
-                    <h2 className="mt-4 font-heading text-3xl font-semibold tracking-tight">
+                    <h2 className="mt-6 font-heading text-5xl tracking-tight">
                       Calling Voia…
                     </h2>
                     <p className="mt-2 text-muted-foreground">
@@ -215,7 +227,7 @@ export function Call() {
 
                 {status === "active" && (
                   <>
-                    <p className="mt-4 font-heading text-4xl font-light tracking-tight tabular-nums">
+                    <p className="mt-6 font-heading text-5xl tracking-tight tabular-nums">
                       {formatDuration(seconds)}
                     </p>
                     <div className="mt-2 flex h-5 items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -233,7 +245,7 @@ export function Call() {
                 <div className="flex flex-col items-center gap-3 pt-8">
                   <Button
                     size="lg"
-                    className="h-14 rounded-full px-8 text-base has-data-[icon=inline-start]:pl-7"
+                    className="h-14 rounded-full px-8 text-base shadow-[0_10px_40px_-12px] shadow-primary/60 has-data-[icon=inline-start]:pl-7"
                     onClick={startCall}
                   >
                     <RiPhoneFill data-icon="inline-start" className="size-5" />

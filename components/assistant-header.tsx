@@ -1,9 +1,5 @@
 import Link from "next/link";
-import {
-  RiArrowLeftLine,
-  RiChat3Line,
-  RiPhoneLine,
-} from "@remixicon/react";
+import { RiArrowLeftLine, RiChat3Line, RiPhoneLine } from "@remixicon/react";
 
 import { AssistantAvatar } from "@/components/chat/message-bubble";
 import { Button } from "@/components/ui/button";
@@ -26,8 +22,8 @@ export function AssistantHeader({
   const action = switchTo[mode];
 
   return (
-    <header className="border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-2xl items-center gap-3 px-4 sm:px-6">
+    <header className="border-b border-border/60 bg-background/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-18 max-w-2xl items-center gap-3 px-4 sm:px-6">
         <Button
           variant="ghost"
           size="icon"
@@ -42,12 +38,12 @@ export function AssistantHeader({
         <AssistantAvatar />
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">Voia assistant</p>
-          <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+          <p className="truncate font-heading text-xl leading-none">Voia</p>
+          <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <span
               className={cn(
                 "size-1.5 shrink-0 rounded-full",
-                online ? "bg-emerald-500" : "bg-muted-foreground/50",
+                online ? "bg-success" : "bg-muted-foreground/50",
               )}
             />
             {status}
@@ -57,7 +53,7 @@ export function AssistantHeader({
         <Button
           variant="outline"
           size="sm"
-          className="max-sm:size-8 max-sm:p-0"
+          className="rounded-full border-border bg-transparent px-3.5 hover:bg-accent max-sm:size-8 max-sm:p-0"
           render={<Link href={action.href} />}
           nativeButton={false}
         >

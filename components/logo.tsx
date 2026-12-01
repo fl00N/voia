@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { RiScissorsCutFill } from "@remixicon/react";
 
+import { Monogram } from "@/components/monogram";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
@@ -8,14 +8,12 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "flex items-center gap-2 font-heading text-lg font-semibold tracking-tight",
+        "flex items-center gap-2.5 font-heading text-2xl",
         className,
       )}
     >
-      <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-        <RiScissorsCutFill className="size-4" />
-      </span>
-      voia
+      <Monogram className="size-8 text-lg" />
+      Voia
     </Link>
   );
 }

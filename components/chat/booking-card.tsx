@@ -1,7 +1,9 @@
 import {
   RiCalendarCheckLine,
   RiCalendarLine,
+  RiCalendarScheduleFill,
   RiCheckboxCircleFill,
+  RiCloseCircleFill,
   RiPriceTag3Line,
   RiTimeLine,
   RiUserLine,
@@ -15,16 +17,44 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { downloadBookingIcs } from "@/lib/calendar";
 import type { Booking } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
+const statuses = {
+  confirmed: {
+    label: "Booking confirmed",
+    icon: RiCheckboxCircleFill,
+    className: "text-success",
+  },
+  moved: {
+    label: "Booking moved",
+    icon: RiCalendarScheduleFill,
+    className: "text-success",
+  },
+  cancelled: {
+    label: "Booking cancelled",
+    icon: RiCloseCircleFill,
+    className: "text-destructive",
+  },
+};
+
+export type BookingStatus = keyof typeof statuses;
+
 export function BookingCard({
   booking,
+  status = "confirmed",
+  onReschedule,
   className,
 }: {
   booking: Booking;
+  status?: BookingStatus;
+  onReschedule?: () => void;
   className?: string;
 }) {
+  const { label, icon: Icon, className: statusClassName } = statuses[status];
+  const cancelled = status === "cancelled";
+
   const details = [
     { icon: RiUserLine, label: "Barber", value: booking.barber },
     { icon: RiCalendarLine, label: "Date", value: booking.date },
@@ -36,22 +66,37 @@ export function BookingCard({
     <Card
       size="sm"
       className={cn(
-        "w-full max-w-sm rounded-3xl shadow-none ring-foreground/10",
+        "w-full max-w-sm rounded-3xl bg-card/80 shadow-2xl shadow-black/30 ring-border backdrop-blur",
         className,
       )}
     >
       <CardHeader>
-        <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-          <RiCheckboxCircleFill className="size-4" />
-          Booking confirmed
+        <p
+          className={cn(
+            "flex items-center gap-1.5 text-xs font-medium",
+            statusClassName,
+          )}
+        >
+          <Icon className="size-4" />
+          {label}
         </p>
-        <CardTitle className="text-lg first-letter:uppercase">
+        <CardTitle
+          className={cn(
+            "text-3xl font-normal first-letter:uppercase",
+            cancelled && "text-muted-foreground line-through",
+          )}
+        >
           {booking.service}
         </CardTitle>
       </CardHeader>
 
       <CardContent>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-muted/60 p-3">
+        <dl
+          className={cn(
+            "grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-muted/60 p-3",
+            cancelled && "text-muted-foreground",
+          )}
+        >
           {details.map((detail) => (
             <div key={detail.label}>
               <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -64,15 +109,29 @@ export function BookingCard({
         </dl>
       </CardContent>
 
-      <CardFooter className="gap-2">
-        <Button variant="outline" size="sm" className="flex-1">
-          <RiCalendarCheckLine data-icon="inline-start" />
-          Add to calendar
-        </Button>
-        <Button variant="ghost" size="sm" className="flex-1">
-          Reschedule
-        </Button>
-      </CardFooter>
+      {!cancelled && (
+        <CardFooter className="gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            onClick={() => downloadBookingIcs(booking)}
+          >
+            <RiCalendarCheckLine data-icon="inline-start" />
+            Add to calendar
+          </Button>
+          {onReschedule && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="flex-1"
+              onClick={onReschedule}
+            >
+              Reschedule
+            </Button>
+          )}
+        </CardFooter>
+      )}
     </Card>
   );
 }

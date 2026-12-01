@@ -31,12 +31,12 @@ export function SlotPicker({
     <Card
       size="sm"
       className={cn(
-        "w-full max-w-sm rounded-3xl shadow-none ring-foreground/10",
+        "w-full max-w-sm rounded-3xl bg-card/80 shadow-2xl shadow-black/30 ring-border backdrop-blur",
         className,
       )}
     >
       <CardHeader>
-        <CardTitle>{barber}</CardTitle>
+        <CardTitle className="text-2xl font-normal">{barber}</CardTitle>
         <CardDescription className="first-letter:uppercase">
           {service} · {date}
         </CardDescription>

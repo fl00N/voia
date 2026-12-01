@@ -1,5 +1,3 @@
-import { RiSparkling2Fill } from "@remixicon/react";
-
 import type { CallStatus } from "@/lib/call";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +33,9 @@ export function VoiceOrb({
           isSpeaking && "scale-110",
         )}
       >
-        <RiSparkling2Fill className="size-12" />
+        <span aria-hidden className="font-heading text-6xl italic">
+          V
+        </span>
       </div>
     </div>
   );

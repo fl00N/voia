@@ -22,6 +22,11 @@ const limits = {
     windowSeconds: 600,
     message: "Too many booking attempts. Please try again in a few minutes.",
   },
+  manage: {
+    max: 10,
+    windowSeconds: 600,
+    message: "Too many booking lookups. Please try again in a few minutes.",
+  },
 };
 
 export type RateLimitName = keyof typeof limits;

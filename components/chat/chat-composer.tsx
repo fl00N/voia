@@ -42,7 +42,7 @@ export function ChatComposer({
       onSubmit={handleSubmit}
       className="mx-auto w-full max-w-2xl px-4 pb-4 sm:px-6 sm:pb-6"
     >
-      <div className="flex items-end gap-1.5 rounded-3xl border bg-background p-1.5 shadow-sm transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
+      <div className="flex items-end gap-1.5 rounded-[1.75rem] border bg-card/80 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl transition-shadow focus-within:border-primary/40 focus-within:ring-3 focus-within:ring-ring/20">
         <label htmlFor="chat-input" className="sr-only">
           Message Voia
         </label>
@@ -83,12 +83,13 @@ export function ChatComposer({
           size="icon"
           aria-label="Send message"
           disabled={!canSend}
+          className="rounded-full"
         >
           <RiArrowUpLine />
         </Button>
       </div>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Voia can make mistakes. Every booking is confirmed by SMS.
+        Voia can make mistakes. Check your booking details.
       </p>
     </form>
   );

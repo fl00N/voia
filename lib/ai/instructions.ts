@@ -49,6 +49,8 @@ export const buildInstructions = async (channel: keyof typeof channelRules) => {
     `Today is ${weekday}, ${today}. The shop's time zone is ${SHOP_TIME_ZONE}.`,
     'Work out dates like "tomorrow" or "Monday" from today\'s date, and never book a date in the past.',
     "Once the customer has picked a time, don't call getAvailableSlots again, because createBooking checks it.",
+    "To cancel or move a booking, ask for the phone number they booked with and call findMyBookings. If they have more than one upcoming booking, ask which one they mean. If none is found, ask them to check the number.",
+    "Before cancelling, repeat the booking back and wait for a clear yes. To move a booking, check the new time with getAvailableSlots, then confirm the change before calling rescheduleBooking.",
     ...channelRules[channel],
   ].join("\n");
 };
