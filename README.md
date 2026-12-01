@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Voia
 
-## Getting Started
+An AI receptionist for a barbershop. Customers can book, move or cancel an appointment by **chatting** or **calling** Voia, which checks the shop's live diary and makes the booking itself.
 
-First, run the development server:
+> A personal learning project, not a production service.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Chat booking.** Gemini replies in a chat window and uses tools to check availability and make bookings. Free times appear as tappable slots, and every booking gets a confirmation card.
+- **Voice calls.** Talk to Voia in the browser through the Gemini Live API. Voice uses the same booking tools as chat.
+- **Manage bookings.** Customers can find, cancel or reschedule an appointment with the phone number they booked with.
+- **Add to calendar.** Download any booking as an `.ics` file, with a reminder one hour before.
+- **No double bookings.** A Postgres rule rejects overlapping appointments for the same barber, even when two requests arrive at the same moment.
+- **Rate limiting.** Per-visitor limits protect the AI and booking routes.
+- **Live data on the home page.** Services, prices, barbers and opening hours come straight from the database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| UI | Tailwind CSS 4, shadcn/ui (Base UI) |
+| AI | Vercel AI SDK 7 (`ai`, `@ai-sdk/react`, `@ai-sdk/google`) |
+| Models | `gemini-3.5-flash-lite` for chat, `gemini-3.8-live` for voice |
+| Database | Neon Postgres via `@neondatabase/serverless` |
+| Validation | zod |
